@@ -1,0 +1,14 @@
+{% extends 'setup/base.html.twig' %}
+{% block title %}{{ 'setup.install'|trans }}{% endblock %}
+{% block card %}
+  {% import 'guest/_parts.html.twig' as g %}
+  <div class="bkmark">{{ g.icon(taken|default(false) ? 'lock' : 'check') }}</div>
+  {% if taken|default(false) %}
+  <h1>{{ 'setup.taken'|trans }}</h1>
+  <p class="setlead">{{ 'setup.taken_lead'|trans }}</p>
+  {% else %}
+  <h1>{{ 'setup.closed'|trans }}</h1>
+  <p class="setlead">{{ 'setup.closed_lead'|trans }}</p>
+  <div class="setfoot"><a class="btn sug" href="/login">{{ 'setup.to_login'|trans }}</a></div>
+  {% endif %}
+{% endblock %}

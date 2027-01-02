@@ -1,0 +1,47 @@
+# For the folder the domain points to. Please add your own rules outside this section.
+
+Require all granted
+
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # No hidden files (.env, .git …); .well-known stays reachable for certificates
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+    RewriteCond %{HTTP:Authorization} .+
+    RewriteRule ^ - [E=HTTP_AUTHORIZATION:%0]
+
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    ErrorDocument 404 "mod_rewrite is missing. Please ask your provider. / mod_rewrite fehlt. Bitte beim Anbieter aktivieren."
+</IfModule>
+
+# File names change with every update
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/css "access plus 1 year"
+</IfModule>
+
+# Lifts the lock of the folder above: Apache evaluates FilesMatch only after all folders
+<FilesMatch "^">
+    Require all granted
+</FilesMatch>
+# Never execute PHP files directly, except the entry points
+<FilesMatch "\.php$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(index|install)\.php$">
+    Require all granted
+</FilesMatch>

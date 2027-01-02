@@ -1,0 +1,46 @@
+{% extends 'setup/base.html.twig' %}
+{% import 'setup/_parts.html.twig' as p %}{% import 'guest/_parts.html.twig' as g %}
+{% block title %}{{ 'setup.invitation'|trans }}{% endblock %}
+{% block card %}
+{% if gone is defined %}
+  <div class="bkmark">{{ g.icon('x') }}</div>
+  <h1>{{ 'setup.link_gone'|trans }}</h1>
+  <p class="setlead">{{ 'setup.link_gone_lead'|trans }}</p>
+  <div class="setfoot"><a class="btn" href="/login" style="flex:1">{{ 'setup.to_login'|trans }}</a></div>
+{% else %}
+<form method="post">
+<input type="hidden" name="_token" value="{{ csrf_token('setup') }}">
+{% if step == 'hello' %}
+  <h1>{{ 'setup.hello'|trans({'%name%': first}) }}</h1>
+  <p class="setlead">{{ reset ? 'setup.reset_lead'|trans : inviter ? 'setup.invited_by'|trans({'%name%': inviter}) : 'setup.invited'|trans }}</p>
+  {{ p.foot('setup.go'|trans, false) }}
+{% elseif step == 'password' %}
+  {% set lead %}{{ 'setup.login_is'|trans({'%login%': '<b>' ~ login|e ~ '</b>'})|raw }}{% endset %}
+  {{ p.side('lock', 'setup.your_password'|trans, lead) }}
+  <section class="setpane">
+  <input type="text" name="username" value="{{ login }}" autocomplete="username" hidden>
+  {{ p.password() }}
+  {{ p.error(error) }}{{ p.foot(null, false) }}
+  </section>
+{% elseif step == 'second' %}
+  {{ p.side('shield', 'setup.second'|trans, 'setup.second_lead'|trans, 'setup.second_hint'|trans) }}
+  <section class="setpane">
+  {{ p.second(qr, uri, secret) }}
+  {{ p.error(error) }}
+  <p class="err" role="alert" data-passkey-error hidden>{{ 'account.passkey_failed'|trans }}</p>
+  {{ p.foot(null, false) }}
+  <button class="setlink" type="button" data-passkey-create="{{ path('invitation_passkey', {token: app.request.attributes.get('token')}) }}">{{ 'setup.passkey_instead'|trans }}</button>
+  </section>
+{% elseif step == 'codes' %}
+  {{ p.side('key', 'setup.codes'|trans, 'setup.codes_lead'|trans) }}
+  <section class="setpane">
+  {{ p.codes(codes) }}
+  </section>
+{% else %}
+  <div class="bkmark ok">{{ g.icon('check') }}</div>
+  <h1>{{ 'setup.ready'|trans }}</h1>
+  <div class="setfoot"><button class="btn sug" type="submit" data-notify>{{ 'setup.open_ws'|trans }}</button></div>
+{% endif %}
+</form>
+{% endif %}
+{% endblock %}

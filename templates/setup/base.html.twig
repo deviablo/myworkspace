@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" id="ws-icon" href="{{ workspace_favicon() }}" type="image/svg+xml">
+  <title>{% block title %}My Workspace{% endblock %}</title>
+  <script src="/theme.js?v=1"></script>
+  {{ vite_tags('auth') }}
+  {{ workspace_theme() }}
+</head>
+<body>
+  <div class="auth setup">
+    {{ include('auth/_langs.html.twig') }}
+    {% set hit = flow|default([])|filter(s => s == dot|default(step|default('')))|keys %}{% set at = hit ? hit[0] : null %}
+    <main class="setbox{{ at is not null ? ' wide' }}">
+      {% if step|default('') in ['start', 'hello'] %}<div class="setic"><img src="{{ workspace_favicon() }}" width="112" height="112" alt="">{% if color|default('') %}<span style="background: {{ color }}" aria-hidden="true">{{ first|first|upper }}</span>{% endif %}</div>{% endif %}
+      {% block card %}{% endblock %}
+      {% if at is not null %}<div class="setdots"><small>{{ 'auth.step'|trans({'%step%': at + 1, '%total%': flow|length}) }}</small><div aria-hidden="true">{% for s in flow %}<i class="{{ loop.index0 <= at ? 'on' }}"></i>{% endfor %}</div></div>{% endif %}
+    </main>
+  </div>
+</body>
+</html>

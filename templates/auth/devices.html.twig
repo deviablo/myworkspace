@@ -1,0 +1,14 @@
+{% extends 'auth/base.html.twig' %}
+{% block title %}{{ 'auth.devices'|trans }}{% endblock %}
+{% block card %}
+  <h2>{{ 'auth.devices'|trans }}</h2>
+  <p class="alead">{{ 'auth.devices_lead'|trans({'%max%': max}) }}</p>
+  <form method="post" class="devlist">
+    <input type="hidden" name="_token" value="{{ csrf_token('devices') }}">
+    {% for d in devices %}
+      <div class="devrow"><div><b>{{ d.label }}</b><span>{{ 'auth.last_active'|trans({'%date%': format_date(d.lastSeen), '%time%': d.lastSeen|date('G:i')}) }}</span></div>
+        <button class="btn" type="submit" name="device" value="{{ d.key }}">{{ 'auth.logout'|trans }}</button></div>
+    {% endfor %}
+  </form>
+  <form method="post" action="{{ path('app_logout') }}"><button class="btn wide" type="submit">{{ 'auth.cancel'|trans }}</button></form>
+{% endblock %}

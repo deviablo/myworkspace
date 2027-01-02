@@ -1,0 +1,35 @@
+{% extends 'auth/base.html.twig' %}
+{% import 'guest/_parts.html.twig' as p %}
+{% block title %}{{ gone ? 'reply.gone'|trans : title }}{% endblock %}
+{% block logo %}{% endblock %}
+{% block cardclass %} bkslim{% endblock %}
+{% block card %}
+{% if gone %}
+  <div class="bkmark">{{ p.icon('cal') }}</div>
+  <h2>{{ 'reply.gone'|trans }}</h2>
+  <p class="alead">{{ (booking ? 'reply.gone_booking' : 'reply.gone_invite')|trans }}</p>
+{% else %}
+  {% set off = saved and booking and status == 'no' %}
+  {% if off %}<div class="bkmark">{{ p.icon('x') }}</div>
+  {% elseif saved and status in ['yes', 'maybe', 'no'] %}<div class="bkmark ok">{{ p.icon('check') }}</div>
+  {% else %}{{ p.leaf(start) }}{% endif %}
+  <h2>{{ title }}</h2>
+  {% if off %}<p class="alead">{{ 'reply.gone_booking'|trans }}</p>
+  {% elseif saved and status in ['yes', 'maybe', 'no'] %}<p class="alead">{{ 'reply.saved'|trans({'%answer%': ('reply.said_' ~ status)|trans}) }}</p>{% endif %}
+  <div class="bkticket{{ off ? ' off' }}">
+    <div class="bkwhen">{{ p.icon('clock') }}<div>{{ when }}</div></div>
+    <div class="bkwhen">{{ p.icon('user') }}<div>{{ (booking ? 'reply.meeting_with' : 'reply.invited_by')|trans({'%name%': host}) }}</div></div>
+    {% if location %}<div class="bkwhen">{{ p.icon(kind) }}<div>{% if location matches '#^https?://\\S+$#i' %}<a href="{{ location }}" target="_blank" rel="noopener noreferrer">{{ location }}</a>{% else %}{{ location|nl2br }}{% endif %}</div></div>{% endif %}
+  </div>
+  {% if not off %}
+  <form method="post" class="{{ booking ? 'bkanswer' : 'rsvp' }}">
+    {% if booking %}
+      {% if status != 'yes' %}<button class="btn sug wide" type="submit" name="status" value="yes">{{ 'reply.new_time_ok'|trans }}</button>{% endif %}
+      <button class="btn dest wide" type="submit" name="status" value="no">{{ 'reply.cancel'|trans }}</button>
+    {% else %}
+      {% for k in ['yes', 'maybe', 'no'] %}<button class="btn{{ (saved ? status : pick) == k ? ' sug' : '' }}" type="submit" name="status" value="{{ k }}">{{ ('reply.' ~ k)|trans }}</button>{% endfor %}
+    {% endif %}
+  </form>
+  {% endif %}
+{% endif %}
+{% endblock %}

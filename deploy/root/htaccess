@@ -1,0 +1,35 @@
+# Rules for the folder that contains everything. If the domain points here, every address leads to "public"; the rest stays locked.
+# If it points to "public", the rules there apply. Please add your own rules outside this section.
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    RewriteRule ^system-[a-f0-9]{12}(/|$) - [F,L]
+
+    RewriteRule ^\.well-known/ - [L]
+    RewriteRule (^|/)\. - [F,L]
+
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule (^|/)install\.php$ - [L]
+
+    RewriteCond %{HTTP:Authorization} .+
+    RewriteRule ^ - [E=HTTP_AUTHORIZATION:%0]
+
+    # This variable tells the program that the domain does not point directly to "public"
+    RewriteRule ^(.*)$ public/$1 [L,E=WORKSPACE_ROOT:1]
+</IfModule>
+
+# Never execute PHP files directly, except the entry points
+<FilesMatch "\.php$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(index|install)\.php$">
+    Require all granted
+</FilesMatch>

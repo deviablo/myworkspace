@@ -1,0 +1,109 @@
+{% extends 'setup/base.html.twig' %}
+{% import 'setup/_parts.html.twig' as p %}{% import 'guest/_parts.html.twig' as g %}
+{% block title %}{{ 'setup.install'|trans }}{% endblock %}
+{% block card %}
+<form method="post" action="/install"{{ step == 'file' ? ' data-restore' }}{{ step == 'check' ? ' data-probe' }}>
+<input type="hidden" name="_token" value="{{ csrf_token('setup') }}">
+{% if step == 'start' %}
+  <h1>{{ 'setup.welcome'|trans }}</h1>
+  <p class="setlead">{{ 'setup.welcome_lead'|trans }}</p>
+  <ul class="setneed"><li>{{ g.icon('db') }}{{ 'setup.need_db'|trans }}</li><li>{{ g.icon('phone') }}{{ 'setup.need_app'|trans }}</li></ul>
+  <div class="setfoot"><button class="btn sug" type="submit">{{ 'setup.go'|trans }}</button></div>
+  {{ p.error(error) }}
+  <button class="setlink" name="restore" value="1">{{ 'setup.from_backup'|trans }}</button>
+
+{% elseif step == 'check' %}
+  {{ p.side('server', (ok ? 'setup.fits' : 'setup.not_yet')|trans) }}
+  <section class="setpane">
+  <ul class="setchecks">
+    {% for c in checks %}<li class="{{ c.ok ? 'ok' : 'bad' }}" style="--n: {{ loop.index0 }}"><i></i><span>{{ ('setup.check_' ~ c.key)|trans }}{% if not c.ok %}<small>{{ ('setup.check_' ~ c.key ~ '_bad')|trans({'%more%': c.more}) }}</small>{% endif %}</span></li>{% endfor %}
+    <li class="wait" data-probe-row style="--n: {{ checks|length }}"><i></i><span>{{ 'setup.check_safe'|trans }}</span></li>
+  </ul>
+  {% for u in probes.urls %}<input type="hidden" name="probe[{{ u }}]" data-url="{{ u }}">{% endfor %}
+  {{ p.error(error) }}
+  {% if ok %}<div class="setfoot"><button class="btn" name="back" value="1" formnovalidate>{{ 'setup.back'|trans }}</button><button class="btn sug" type="submit" data-after-probe disabled>{{ 'auth.next'|trans }}</button></div>{% else %}<div class="setfoot"><a class="btn sug" href="/install">{{ 'setup.again'|trans }}</a></div>{% endif %}
+  </section>
+
+{% elseif step == 'db' %}
+  {{ p.side('db', 'setup.database'|trans, 'setup.db_lead'|trans, 'setup.db_hint'|trans) }}
+  <section class="setpane">
+  <div class="row2"><label class="field"><span>{{ 'setup.server'|trans }}</span><input class="inp" name="host" value="{{ db.host }}" required autocomplete="off" autocapitalize="none"></label>
+  <label class="field"><span>{{ 'setup.database'|trans }}</span><input class="inp" name="name" value="{{ db.name }}" required autocomplete="off" autocapitalize="none" autofocus></label></div>
+  <div class="row2"><label class="field"><span>{{ 'setup.db_user'|trans }}</span><input class="inp" name="user" value="{{ db.user }}" required autocomplete="off" autocapitalize="none"></label>
+    <label class="field"><span>{{ 'auth.password'|trans }}</span><input class="inp" type="password" name="pass" autocomplete="off"></label></div>
+  {{ p.error(error) }}{{ p.foot('setup.connect'|trans, back) }}
+  </section>
+
+{% elseif step == 'file' %}
+  {{ p.side('restore', 'setup.your_backup'|trans) }}
+  <section class="setpane">
+  <label class="setdrop" data-drop><input type="file" required>{{ g.icon('upload') }}<span data-pick>{{ 'setup.pick'|trans }}</span></label>
+  <label class="field"><span>{{ 'setup.file_password'|trans }}</span><span class="pwi"><input class="inp" type="password" data-password required autocomplete="off"><button type="button" class="ib" data-eye aria-pressed="false" aria-label="{{ 'setup.show_password'|trans }}"><svg viewBox="0 0 24 24"><path d="M2.5 12c2-4 5.3-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.3 6.5-9.5 6.5S4.5 16 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><svg viewBox="0 0 24 24"><path d="M9.8 5.7c.7-.1 1.4-.2 2.2-.2 4.2 0 7.5 2.5 9.5 6.5-.7 1.4-1.6 2.6-2.7 3.6M6.3 7.3C4.7 8.4 3.5 10 2.5 12c2 4 5.3 6.5 9.5 6.5 2 0 3.8-.6 5.3-1.6M10 9.8a3 3 0 0 0 4.2 4.2M4 4l16 16"/></svg></button></span></label>
+  <p class="err" role="alert" data-error hidden></p>
+  <div class="setbar" data-bar hidden data-upload="{{ 'setup.uploading'|trans }}" data-check="{{ 'setup.checking'|trans }}" data-load="{{ 'setup.loading'|trans }}"><i></i><span></span></div>
+  {{ p.foot('setup.restore'|trans, back) }}
+  </section>
+
+{% elseif step == 'me' %}
+  {{ p.side('user', 'setup.your_access'|trans) }}
+  <section class="setpane">
+  <div class="row2"><label class="field"><span>{{ 'setup.name'|trans }}</span><input class="inp" name="name" value="{{ me.name }}" maxlength="80" required autofocus autocomplete="name" data-name-for="login"></label>
+    <label class="field"><span>{{ 'auth.username'|trans }}</span><input class="inp" name="login" value="{{ me.login }}" maxlength="40" required autocomplete="username" autocapitalize="none" spellcheck="false"></label></div>
+  {{ p.password() }}
+  {{ p.error(error) }}{{ p.foot(null, back) }}
+  </section>
+
+{% elseif step == 'second' %}
+  {{ p.side('shield', 'setup.second'|trans, 'setup.second_lead'|trans, 'setup.second_hint'|trans) }}
+  <section class="setpane">
+  {{ p.second(qr, uri, secret) }}
+  {{ p.error(error) }}{{ p.foot(null, back) }}
+  </section>
+
+{% elseif step == 'codes' %}
+  {{ p.side('key', 'setup.codes'|trans, 'setup.codes_lead'|trans) }}
+  <section class="setpane">
+  {{ p.codes(codes, saved) }}
+  </section>
+
+{% elseif step == 'look' %}
+  {{ p.side('look', 'setup.your_workspace'|trans) }}
+  <section class="setpane">
+  <div class="setprev" aria-hidden="true"><div>{% for i in 1..4 %}<i{{ i == 1 ? ' class="on"' }}></i>{% endfor %}</div><div><p><u></u><b></b></p><div>{% for d in [[0, 2], [1, 1], [0, 1], [2, 1], [1, 2]] %}<span style="--t: {{ d[0] }}; --h: {{ d[1] }}"></span>{% endfor %}</div></div></div>
+  <div class="setcolors" role="radiogroup" aria-label="{{ 'setup.color'|trans }}">{% for c in accents %}<label style="--c: {{ c }}"><input type="radio" name="accent" value="{{ c }}" data-css="{{ workspace_theme_css(c) }}" data-icon="{{ workspace_favicon(c) }}"{{ c == accent ? ' checked' }} aria-label="{{ 'setup.color'|trans }} {{ loop.index }}"><i></i></label>{% endfor %}</div>
+  <label class="field"><span>{{ 'setup.state'|trans }}</span><select class="inp" name="state"><option value="">{{ 'setup.nationwide'|trans }}</option>{% for s in states %}<option{{ s == state ? ' selected' }}>{{ s }}</option>{% endfor %}</select></label>
+  {{ p.foot(null, back) }}
+  </section>
+
+{% elseif step == 'auto' %}
+  {{ p.side('clock', 'setup.auto'|trans, 'setup.auto_lead'|trans, 'setup.auto_hint'|trans) }}
+  <section class="setpane">
+  <div class="s-url"><input class="inp" readonly value="{{ cron }}" aria-label="{{ 'setup.cron_url'|trans }}"><button type="button" class="btn" data-copy="{{ cron }}">{{ 'setup.copy'|trans }}</button></div>
+  {% if cronOk %}<p class="setwait ok">{{ 'setup.cron_ok'|trans }}</p>
+  {% else %}<p class="setwait" data-poll="/install/cron-status"><span class="spin"></span>{{ 'setup.cron_wait'|trans }}</p>{% endif %}
+  <div class="setfoot">{% if not cronOk %}<button class="btn" type="submit" title="{{ 'setup.later_hint'|trans }}">{{ 'setup.later'|trans }}</button>{% endif %}<button class="btn sug" type="submit"{{ cronOk ? '' : ' disabled' }}>{{ 'auth.next'|trans }}</button></div>
+  </section>
+
+{% elseif step == 'level' %}
+  {{ p.side('shield', (must ? 'setup.level_must' : 'setup.level')|trans, (must ? 'setup.level_must_lead' : 'setup.level_lead')|trans) }}
+  <section class="setpane">
+  <div class="setlevels">
+    <label{{ must ? ' class="only"' }}><input type="radio" name="level" value="high" checked><span><b>{{ 'setup.level_high'|trans }}{% if not must %} <em>{{ 'setup.level_best'|trans }}</em>{% endif %}</b><small>{{ 'setup.level_high_text'|trans }}</small></span></label>
+    <div class="how"><p>{{ 'setup.level_how'|trans }}</p>
+      <dl><dt>{{ 'setup.level_old'|trans }}</dt><dd>…/{{ folder }}</dd><dt>{{ 'setup.level_new'|trans }}</dt><dd>…/{{ folder }}<b>/public</b></dd></dl>
+      <p class="setwait" data-poll="/install/level-status"><span class="spin"></span>{{ 'setup.level_waiting'|trans }}</p></div>
+    {% if not must %}<label><input type="radio" name="level" value="normal"><span><b>{{ 'setup.level_normal'|trans }}</b><small>{{ 'setup.level_normal_text'|trans }}</small></span></label>{% endif %}
+  </div>
+  {{ p.error(error) }}
+  <div class="setfoot"><button class="btn sug" type="submit"><span class="n">{{ 'auth.next'|trans }}</span><span class="h">{{ 'setup.again'|trans }}</span></button></div>
+  </section>
+
+{% else %}
+  <div class="bkmark ok">{{ g.icon('check') }}</div>
+  <h1>{{ (restored ? 'setup.back_again' : 'setup.ready')|trans }}</h1>
+  {% if restored %}<p class="setlead">{{ 'setup.back_again_lead'|trans }}</p>{% endif %}
+  {% if high %}<p class="setwait ok">{{ 'setup.level_on'|trans }}</p>{% endif %}
+  <div class="setfoot"><button class="btn sug" type="submit"{{ restored ? '' : ' data-notify' }}>{{ 'setup.open_ws'|trans }}</button></div>
+{% endif %}
+</form>
+{% endblock %}

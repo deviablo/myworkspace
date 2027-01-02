@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+
+parameters:
+    force_https_default: true
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+
+    # Also fetched without a request during an update (src/System/Gate.php)
+    App\Install\SchemaUpdater:
+        public: true
+

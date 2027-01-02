@@ -1,0 +1,32 @@
+{# What this step is about, on the left; the fields follow in .setpane on the right #}
+{% macro side(icon, title, lead, hint) %}
+  {% import _self as p %}{% import 'guest/_parts.html.twig' as g %}
+  <header class="setside"><div class="bkmark">{{ g.icon(icon) }}</div><h1>{{ title }}</h1>{% if lead %}<p class="setlead">{{ lead }}{% if hint %}{{ p.hint(hint) }}{% endif %}</p>{% endif %}</header>
+{% endmacro %}
+
+{% macro hint(text) %}<span class="hint"><button type="button" class="hinti" data-hint aria-label="{{ 'setup.explain'|trans }}">i</button><span role="tooltip" class="hintb" hidden>{{ text }}</span></span>{% endmacro %}
+
+{% macro error(key) %}{% if key %}<p class="err" role="alert">{{ key|trans }}</p>{% endif %}{% endmacro %}
+
+{% macro foot(next, back) %}<div class="setfoot">{% if back %}<button class="btn" name="back" value="1" formnovalidate>{{ 'setup.back'|trans }}</button>{% endif %}<button class="btn sug" type="submit">{{ next|default('auth.next'|trans) }}</button></div>{% endmacro %}
+
+{% macro password() %}<label class="field"><span>{{ 'setup.password'|trans }}</span><span class="pwi"><input class="inp" type="password" name="password" minlength="12" required autofocus autocomplete="new-password" data-strength><button type="button" class="ib" data-eye aria-pressed="false" aria-label="{{ 'setup.show_password'|trans }}"><svg viewBox="0 0 24 24"><path d="M2.5 12c2-4 5.3-6.5 9.5-6.5s7.5 2.5 9.5 6.5c-2 4-5.3 6.5-9.5 6.5S4.5 16 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><svg viewBox="0 0 24 24"><path d="M9.8 5.7c.7-.1 1.4-.2 2.2-.2 4.2 0 7.5 2.5 9.5 6.5-.7 1.4-1.6 2.6-2.7 3.6M6.3 7.3C4.7 8.4 3.5 10 2.5 12c2 4 5.3 6.5 9.5 6.5 2 0 3.8-.6 5.3-1.6M10 9.8a3 3 0 0 0 4.2 4.2M4 4l16 16"/></svg></button></span><span class="pwb"><i></i></span></label>{% endmacro %}
+
+{% macro second(qr, uri, secret) %}
+  <div class="setscan">
+    <div class="setqr" role="img" aria-label="{{ 'setup.qr'|trans }}">{{ qr|raw }}</div>
+    <ol>
+      <li><b>{{ 'setup.scan'|trans }}</b><details class="setkey"><summary>{{ 'setup.type_key'|trans }}</summary><code>{{ secret }}</code></details></li>
+      <li><b>{{ 'setup.type_six'|trans }}</b></li>
+    </ol>
+  </div>
+  <a class="btn setapp" href="{{ uri }}">{{ 'setup.open_app'|trans }}</a>
+  <input class="inp code" name="code" placeholder="000000" inputmode="numeric" maxlength="7" autocomplete="one-time-code" required autofocus data-six aria-label="{{ 'setup.six'|trans }}">
+{% endmacro %}
+
+{% macro codes(codes, saved) %}
+  <div class="codes">{% for c in codes %}<span>{{ c }}</span>{% endfor %}</div>
+  <div class="row2"><button type="button" class="btn" data-download="{{ codes|join('\n') }}" data-name="{{ 'setup.codes_file'|trans }}" data-saved>{{ 'setup.download'|trans }}</button><button type="button" class="btn" data-print data-saved>{{ 'setup.print'|trans }}</button></div>
+  <div class="setfoot"><button class="btn sug" type="submit" data-after-saved{{ saved ? '' : ' disabled' }}>{{ 'auth.next'|trans }}</button></div>
+  {% if not saved %}<p class="setsave" data-save-note>{{ 'setup.save_first'|trans }}</p>{% endif %}
+{% endmacro %}

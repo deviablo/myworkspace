@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('de') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+{{ include('_webapp.html.twig', { plain: true }) }}
+  <link rel="icon" id="ws-icon" href="{{ workspace_favicon() }}" type="image/svg+xml">
+  <title>{% block title %}{{ 'auth.login'|trans }}{% endblock %}</title>
+  <script src="/theme.js?v=1"></script>
+  {{ vite_tags('auth') }}
+  {{ workspace_theme() }}
+</head>
+<body>
+  {{ include('_titlebar.html.twig') }}
+  <div class="auth">
+  {% if app.request and not (done ?? false) %}
+  {{ include('auth/_langs.html.twig') }}
+  {% endif %}
+  {% block logo %}<img class="alogo" src="{{ workspace_favicon() }}" width="84" height="84" alt="">{% endblock %}
+  <div class="acard{% block cardclass %}{% endblock %}">
+    {% block card %}{% endblock %}
+  </div></div>
+</body>
+</html>

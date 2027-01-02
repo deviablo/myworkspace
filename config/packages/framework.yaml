@@ -1,0 +1,47 @@
+framework:
+    rate_limiter:
+        # Own password in the settings: 5 wrong attempts in 15 minutes
+        password:
+            policy: fixed_window
+            limit: 5
+            interval: '15 minutes'
+        # Booking links (src/Calendar/BookingLimits.php): attempts per visitor, bookings per link and per recipient
+        booking:
+            policy: sliding_window
+            limit: 10
+            interval: '1 hour'
+        booking_proxy:
+            policy: sliding_window
+            limit: 60
+            interval: '1 hour'
+        booking_hour:
+            policy: sliding_window
+            limit: 10
+            interval: '1 hour'
+        booking_day:
+            policy: sliding_window
+            limit: 30
+            interval: '1 day'
+        booking_recipient:
+            policy: sliding_window
+            limit: 2
+            interval: '1 day'
+    secret: '%env(APP_SECRET)%'
+    trusted_proxies: '%env(default::TRUSTED_PROXIES)%'
+    session:
+        handler_id: App\Session\WorkspaceSessionHandler
+        name: ws_session
+        cookie_secure: auto
+        cookie_httponly: true
+        cookie_samesite: strict
+        cookie_lifetime: 0
+        # Sign out after 8 hours without activity
+        gc_maxlifetime: 28800
+    http_method_override: false
+    handle_all_throwables: true
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file

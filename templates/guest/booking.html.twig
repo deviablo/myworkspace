@@ -1,0 +1,83 @@
+{% extends 'auth/base.html.twig' %}
+{% import 'guest/_parts.html.twig' as p %}
+{% block title %}{{ gone ? 'booking.gone'|trans : title }}{% endblock %}
+{% block logo %}{% endblock %}
+{% block cardclass %}{{ gone or done ? ' bkslim' : ' bkcard' }}{% endblock %}
+{% block card %}
+{% if gone %}
+  <div class="bkmark">{{ p.icon('cal') }}</div>
+  <h2>{{ 'booking.gone'|trans }}</h2>
+  <p class="alead">{{ 'booking.gone_lead'|trans }}</p>
+{% elseif done %}
+  <div class="bkmark ok">{{ p.icon('check') }}</div>
+  <h2>{{ 'booking.done'|trans }}</h2>
+  {% if mailed %}<p class="alead">{{ 'booking.mailed'|trans({'%email%': email}) }}</p>{% else %}<p class="alead">{{ 'booking.not_mailed'|trans }}</p>{% endif %}
+  <div class="bkticket">
+    <div class="bkwhen">{{ p.leaf(start) }}<div><b>{{ when }}</b><span>{{ 'booking.time'|trans({'%span%': span}) }}</span></div></div>
+    <div class="bkwhen">{{ block('avatar') }}<div><b>{{ title }}</b><span>{{ 'booking.with'|trans({'%name%': host}) }}</span></div></div>
+    <div class="bkwhen">{{ p.icon(kind) }}<div>{{ how|raw }}</div></div>
+  </div>
+  <button class="btn wide" type="button" data-download="{{ ics }}" data-name="{{ 'guest_mail.file'|trans }}">{{ 'booking.to_calendar'|trans }}</button>
+{% else %}
+  {% set link = path('booking', {token: token}) %}
+  <aside class="bkside">
+    {{ block('avatar') }}
+    <h2>{{ title }}</h2>
+    <p>{{ host }}</p>
+    <ul>
+      {% if time %}<li class="on">{{ p.icon('cal') }}<span>{{ dayLabel }}<br>{{ 'booking.time'|trans({'%span%': span}) }}</span></li>{% endif %}
+      {% if not time %}<li>{{ p.icon('clock') }}<span>{{ duration }}</span></li>{% endif %}
+      {% if not time or kinds|length == 1 %}{% for k in kinds %}<li>{{ p.icon(k.k) }}<span>{{ k.label|trans }}</span></li>{% endfor %}{% endif %}
+    </ul>
+  </aside>
+  {% set problem %}{% if error %}<div class="err" role="alert">{{ error|trans }}</div>{% endif %}{% endset %}
+  <section class="bkpane">
+    {% if not time %}{{ problem }}{% endif %}
+    {% if not days|filter(d => d.free) %}
+      <div class="bkempty"><div class="bkmark">{{ p.icon('cal') }}</div><p>{{ 'booking.none'|trans }}</p></div>
+    {% elseif time == '' %}
+      <h3>{{ months }}</h3>
+      <div class="bkdays">
+        {% for w in 'booking.weekdays'|trans|split(',') %}<i aria-hidden="true">{{ w }}</i>{% endfor %}
+        {% for d in days %}
+          {% if d.free %}<a href="{{ link }}?day={{ d.key }}" data-swap="day" class="{{ d.key == day ? 'on' }}" aria-label="{{ d.long }}"{{ d.key == day ? ' aria-current="date"' }}>{{ d.n }}</a>
+          {% else %}<span aria-hidden="true">{{ d.n }}</span>{% endif %}
+        {% endfor %}
+      </div>
+      <div class="bktimes">
+        <h3>{{ dayLabel }}</h3>
+        {% for part, list in {morning: times|filter(t => t.key < '12:00'), afternoon: times|filter(t => t.key >= '12:00')} %}{% if list %}
+        <h4>{{ ('booking.' ~ part)|trans }}</h4>
+        <div class="bkslots">{% for t in list %}<a href="{{ link }}?day={{ day }}&amp;time={{ t.key }}" data-swap="step">{{ t.label }}</a>{% endfor %}</div>
+        {% endif %}{% endfor %}
+      </div>
+    {% else %}
+      <div class="bkhead"><a href="{{ link }}?day={{ day }}" data-swap="step" title="{{ 'booking.other_time'|trans }}" aria-label="{{ 'booking.other_time'|trans }}">{{ p.icon('back') }}</a><h3>{{ 'booking.details'|trans }}</h3></div>
+      {{ problem }}
+      <form method="post" action="{{ link }}?day={{ day }}&amp;time={{ time }}" data-once>
+        <input type="hidden" name="_token" value="{{ stamp }}">
+        <input class="bkhp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        {% if kinds|length > 1 %}
+        <div class="field" role="radiogroup" aria-label="{{ 'booking.how'|trans }}"><span>{{ 'booking.how'|trans }}</span>
+          <div class="bkkinds">{% for k in kinds %}<label><input type="radio" name="kind" value="{{ k.k }}"{{ form.kind == k.k ? ' checked' }} required><span>{{ p.icon(k.k) }}{{ k.label|trans }}</span></label>{% endfor %}</div>
+        </div>
+        {% else %}<input type="hidden" name="kind" value="{{ kinds[0].k }}">{% endif %}
+        {% if place %}<div class="bkplace">{{ p.icon('place') }}<span>{{ place|nl2br }}</span></div>{% endif %}
+        <div class="row2">
+          <label class="field"><span>{{ 'booking.first'|trans }}</span><input class="inp" name="first" value="{{ form.first }}" autocomplete="given-name" required></label>
+          <label class="field"><span>{{ 'booking.last'|trans }}</span><input class="inp" name="last" value="{{ form.last }}" autocomplete="family-name" required></label>
+        </div>
+        {% set onlyPhone = kinds|length == 1 and kinds[0].k == 'phone' %}
+        <div class="row2">
+          <label class="field"><span>{{ 'booking.email'|trans }}</span><input class="inp" type="email" name="email" value="{{ form.email }}" autocomplete="email" required></label>
+          <label class="field bkphone"><span>{{ 'booking.tel'|trans }}<em>{{ 'booking.tel_callback'|trans }}</em></span><input class="inp" type="tel" name="phone" value="{{ form.phone }}" autocomplete="tel"{% if onlyPhone %} required{% else %} placeholder="{{ 'booking.optional'|trans }}"{% endif %}></label>
+        </div>
+        <label class="field"><span>{{ 'booking.message'|trans }}</span><textarea class="inp" name="message" rows="3" placeholder="{{ 'booking.optional'|trans }}">{{ form.message }}</textarea></label>
+        <button class="btn sug wide" type="submit">{{ 'booking.book'|trans }}</button>
+      </form>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}
+
+{% block avatar %}{% if photo %}<img class="bkav" src="{{ path('booking_avatar', {token: token}) }}?v={{ photo }}" alt="">{% else %}<span class="bkav" style="background:{{ color }}">{{ initial }}</span>{% endif %}{% endblock %}

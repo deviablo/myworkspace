@@ -1,0 +1,36 @@
+{% extends 'auth/base.html.twig' %}
+{% block title %}{{ 'auth.confirm'|trans }}{% endblock %}
+{% block card %}
+  {% set check = checkPathUrl ? checkPathUrl : path(checkPathRoute) %}
+  <h2>{{ 'auth.confirm'|trans }}</h2>
+  <form id="logout" method="post" action="{{ logoutPath }}"></form>
+  {% if twoFactorProvider == 'passkey' %}
+    <p class="alead">{{ 'auth.passkey_lead'|trans }}</p>
+    <form method="post" action="{{ check }}" data-passkey-form>
+      {% if authenticationError %}<div class="err">{{ 'auth.failed'|trans }}</div>{% endif %}
+      <div class="err" data-passkey-error hidden>{{ 'auth.passkey_failed'|trans }}</div>
+      <input type="hidden" name="{{ authCodeParameterName }}" data-passkey-code>
+      {% if isCsrfProtectionEnabled %}<input type="hidden" name="{{ csrfParameterName }}" value="{{ csrf_token(csrfTokenId) }}">{% endif %}
+      <div class="aactions"><button class="btn wide" type="submit" form="logout">{{ 'auth.cancel'|trans }}</button><button class="btn sug wide" type="button" data-passkey-login="{{ path('passkey_login_options') }}">{{ 'auth.passkey_use'|trans }}</button></div>
+    </form>
+    <div class="alinks">
+      {% if 'totp' in availableTwoFactorProviders %}<a href="{{ path('2fa_login', {preferProvider: 'totp'}) }}">{{ 'auth.use_app'|trans }}</a>{% endif %}
+      <details class="small"><summary>{{ 'auth.use_backup'|trans }}</summary>
+        <form method="post" action="{{ check }}" style="margin-top:10px">
+          <label class="field"><span>{{ 'auth.backup'|trans }}</span><input class="inp code" name="{{ authCodeParameterName }}" autocomplete="off" required></label>
+          {% if isCsrfProtectionEnabled %}<input type="hidden" name="{{ csrfParameterName }}" value="{{ csrf_token(csrfTokenId) }}">{% endif %}
+          <button class="btn wide" type="submit">{{ 'auth.confirm'|trans }}</button>
+        </form>
+      </details>
+    </div>
+  {% else %}
+    <p class="alead">{{ 'auth.code_lead'|trans }}</p>
+    <form method="post" action="{{ check }}">
+      {% if authenticationError %}<div class="err">{{ 'auth.code_wrong'|trans }}</div>{% endif %}
+      <label class="field"><span>{{ 'auth.code'|trans }}</span><input class="inp code" name="{{ authCodeParameterName }}" autocomplete="one-time-code" inputmode="text" placeholder="000000" autofocus required data-six></label>
+      {% if isCsrfProtectionEnabled %}<input type="hidden" name="{{ csrfParameterName }}" value="{{ csrf_token(csrfTokenId) }}">{% endif %}
+      <div class="aactions"><button class="btn wide" type="submit" form="logout">{{ 'auth.cancel'|trans }}</button><button class="btn sug wide" type="submit">{{ 'auth.confirm'|trans }}</button></div>
+    </form>
+    {% if 'passkey' in availableTwoFactorProviders %}<div class="alinks"><a href="{{ path('2fa_login', {preferProvider: 'passkey'}) }}">{{ 'auth.passkey_use'|trans }}</a></div>{% endif %}
+  {% endif %}
+{% endblock %}

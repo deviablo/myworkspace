@@ -1,0 +1,56 @@
+# My Workspace: template for nginx with PHP-FPM (virtual server).
+# Adjust domain, path and PHP socket; get a certificate, e.g. with certbot.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name workspace.example.org;
+    location /.well-known/acme-challenge/ { root /var/www/my-workspace/public; }
+    location / { return 301 https://$host$request_uri; }
+}
+
+# Requests for unknown host names get no response. Only once per server, otherwise leave this out.
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    server_name _;
+    ssl_reject_handshake on;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name workspace.example.org;
+
+    ssl_certificate     /etc/letsencrypt/live/workspace.example.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/workspace.example.org/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    root /var/www/my-workspace/public;
+    client_max_body_size 30m;
+    server_tokens off;
+
+    location ~ /\.(?!well-known/) { deny all; }
+
+    location /build/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri /index.php$is_args$args;
+    }
+
+    location ~ ^/(index|workspace)\.php(/|$) {
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
+        fastcgi_split_path_info ^(.+\.php)(/.*)$;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        fastcgi_param DOCUMENT_ROOT $realpath_root;
+        fastcgi_param HTTPS on;
+    }
+
+    location ~ \.php$ { return 404; }
+}

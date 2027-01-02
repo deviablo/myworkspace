@@ -1,0 +1,8 @@
+{% extends 'auth/base.html.twig' %}
+{% set key = status_code == 404 ? 'error.not_found' : 'error.failed' %}
+{% block title %}{{ 'error.title'|trans }}{% endblock %}
+{% block card %}
+  <h2>{{ key|trans }}</h2>
+  <p class="alead">{{ (key ~ '_lead')|trans }}</p>
+  <a class="btn sug wide" href="/">{{ 'error.home'|trans }}</a>
+{% endblock %}

@@ -1,0 +1,11 @@
+  <link rel="manifest" href="/manifest.webmanifest">
+  {#- The header's colour at the top, so that status bar and app blend; sign-in pages have no header -#}
+  {% set plain = plain ?? false %}
+  <meta name="theme-color" content="{{ plain ? '#f4f3f1' : '#ffffff' }}" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="{{ plain ? '#121211' : '#1c1c1a' }}" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="{{ workspace_icon('apple', 180) }}">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="{{ workspace_name() }}">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">

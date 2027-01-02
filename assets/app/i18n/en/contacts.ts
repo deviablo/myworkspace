@@ -1,0 +1,35 @@
+import type de from '../de/contacts'
+import type { Same } from '../same'
+
+const en: Same<typeof de> = {
+  halfBirthday: 'A birthday needs a day and a month.',
+  new: 'New contact',
+  contact: 'Contact',
+  name: 'Name',
+  email: 'Email',
+  position: 'Position',
+  company: 'Company',
+  phone: 'Phone',
+  birthday: 'Birthday',
+  year: 'Year',
+  noDay: 'Day',
+  noMonth: 'Month',
+  street: 'Street and number',
+  zip: 'Postcode',
+  city: 'City',
+  note: 'Description',
+  whoSees: 'Seen by everyone who uses the mailbox “{box}”.',
+  onlyYou: 'Only you can see this.',
+  write: 'Write',
+  writeTo: 'Email to {name}',
+  noBox: 'You need a mailbox to write.',
+  add: 'Add to contacts',
+  added: 'Added to contacts',
+  deleted: 'Deleted',
+  events: 'Events',
+  mails: 'Emails',
+  searching: 'Searching the mailboxes …',
+  nothing: 'No emails or events yet',
+  show: 'View contact',
+}
+export default en
